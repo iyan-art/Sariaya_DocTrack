@@ -242,7 +242,7 @@ export default function DocumentShopeeTimeline({ doc }) {
         <div className="min-w-0 flex-1 pt-0.5">
           <p className={`font-bold ${finalState === 'upcoming' ? 'text-slate-400' : 'text-slate-900'}`}>{finalLabel}</p>
           {finalState === 'current' && (
-            <p className="text-xs text-slate-500 mt-0.5">Waiting for pickup at {doc.current_office}.</p>
+            <p className="text-xs text-slate-500 mt-0.5">Waiting for pickup at {doc.current_office_name || doc.current_office}.</p>
           )}
         </div>
       </li>

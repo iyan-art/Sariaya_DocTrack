@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api, { fetchPublicDocumentEvaluation, submitPublicDocumentEvaluation } from '../api/axios';
 import DocumentEvaluationModal from '../components/citizen/DocumentEvaluationModal';
-import DocumentTrackingTimeline from '../components/DocumentTrackingTimeline';
+import DocumentShopeeTimeline from '../components/DocumentShopeeTimeline';
 import OfficialLetterhead from '../components/OfficialLetterhead';
 import { MapPinIcon, PrinterIcon, StarIcon } from '../components/Icons';
 
@@ -31,6 +31,24 @@ const PRINT_STYLES = `
     .track-no-print { display: none !important; }
   }
 `;
+
+/** The public tracking data in the shape DocumentShopeeTimeline reads. */
+function publicTimelineDoc(doc) {
+  return {
+    ...doc,
+    logs: (doc.activity_log || []).map((log) => ({
+      id: log.id,
+      action: log.action,
+      action_label: log.action_label,
+      office: log.office_code ? { code: log.office_code, name: log.office_name } : null,
+      acted_by: log.staff_name ? { full_name: log.staff_name } : null,
+      timestamp: log.timestamp,
+      notes: log.notes,
+      duration_display: log.duration_display,
+      duration_office: log.duration_office,
+    })),
+  };
+}
 
 export default function PublicTrack() {
   const { trackingNumber } = useParams();
@@ -186,14 +204,15 @@ export default function PublicTrack() {
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Last updated: {formatDateTime(lastUpdated)}</p>
            </div>
 
-           {/* Activity — one merged, chronological, data-driven timeline
-               (see DocumentTrackingTimeline) combining the narrative
-               processing-stage trail with the physical office hand-off
-               trail. Only real events appear here; nothing is shown just
-               because a workflow could eventually reach that stage. */}
+           {/* Office routing — the same step-by-step timeline staff see: each
+               office in the workflow, done (green), where it is now
+               (pulsing) and still to come (gray). Staff names only, no
+               employee IDs. On a light panel so it reads the same in dark mode. */}
            <div className="mb-2">
-              <h2 className="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">Activity</h2>
-              <DocumentTrackingTimeline stageHistory={doc.stage_history} activityLog={doc.activity_log} />
+              <h2 className="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">Office Routing</h2>
+              <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                <DocumentShopeeTimeline doc={publicTimelineDoc(doc)} />
+              </div>
            </div>
 
            {/* Rate your experience — no account needed, works straight off the tracking number */}

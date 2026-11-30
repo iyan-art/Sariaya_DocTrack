@@ -619,10 +619,18 @@ class PublicDocumentLogSerializer(serializers.ModelSerializer):
     office_floor = serializers.CharField(source='office.floor', read_only=True, default=None)
     staff_name = serializers.SerializerMethodField()
     notes = serializers.SerializerMethodField()
+    # How long the office kept the document, and which office that was (the
+    # routing timeline shows it under that office's step).
+    duration_display = serializers.SerializerMethodField()
+    duration_office = serializers.CharField(source='duration_office.code', read_only=True, default=None)
 
     class Meta:
         model = DocumentLog
-        fields = ['action', 'action_label', 'office_name', 'office_code', 'office_floor', 'staff_name', 'notes', 'timestamp']
+        fields = ['id', 'action', 'action_label', 'office_name', 'office_code', 'office_floor', 'staff_name', 'notes',
+                  'timestamp', 'duration_display', 'duration_office']
+
+    def get_duration_display(self, obj):
+        return format_duration(obj.duration_at_office)
 
     def get_staff_name(self, obj):
         return obj.acted_by.full_name if obj.acted_by else None
@@ -658,6 +666,16 @@ class PublicDocumentTrackingSerializer(serializers.ModelSerializer):
     stage_history = RequestStatusHistorySerializer(many=True, read_only=True)
     activity_log = PublicDocumentLogSerializer(source='logs', many=True, read_only=True)
     current_location = serializers.SerializerMethodField()
+    # For the routing timeline (the same stepper staff see): the workflow's
+    # offices in order, where the document is in it, and how long it has been
+    # at its current office. Public office details and staff names only.
+    route = serializers.ListField(source='document_type.route', read_only=True)
+    document_type_scope = serializers.CharField(source='document_type.scope', read_only=True)
+    document_type_steps = serializers.SerializerMethodField()
+    current_office_name = serializers.SerializerMethodField()
+    current_handler = serializers.SerializerMethodField()
+    dwell_display = serializers.SerializerMethodField()
+    step_statuses = serializers.SerializerMethodField()
 
     class Meta:
         model = Document
@@ -666,7 +684,35 @@ class PublicDocumentTrackingSerializer(serializers.ModelSerializer):
             'processing_stage', 'processing_stage_label', 'is_returning',
             'current_office', 'current_step_number', 'total_steps',
             'created_at', 'stage_history', 'activity_log', 'current_location',
+            'status', 'route', 'route_position', 'return_target_office', 'incoming_office',
+            'document_type_scope', 'document_type_steps', 'current_office_name', 'current_handler',
+            'dwell_display', 'step_statuses',
         ]
+
+    def get_document_type_steps(self, obj):
+        return [
+            {
+                'step_number': step.step_number,
+                'max_hours_allowed': step.max_hours_allowed,
+                'action_required': step.action_required,
+                'office': {'code': step.office.code, 'name': step.office.name,
+                           'floor': step.office.floor, 'location': step.office.location},
+            }
+            for step in obj.document_type.steps.select_related('office').order_by('step_number')
+        ]
+
+    def get_current_office_name(self, obj):
+        office = resolve_office(obj.current_office)
+        return office.name if office else obj.current_office
+
+    def get_current_handler(self, obj):
+        return {'full_name': obj.current_handler.full_name} if obj.current_handler else None
+
+    def get_dwell_display(self, obj):
+        return DocumentSerializer().get_dwell_display(obj)
+
+    def get_step_statuses(self, obj):
+        return DocumentSerializer().get_step_statuses(obj)
 
     def get_current_location(self, obj):
         office = resolve_office(obj.current_office)
