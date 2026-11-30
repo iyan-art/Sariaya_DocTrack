@@ -297,12 +297,16 @@ class DocumentLogSerializer(serializers.ModelSerializer):
     acted_by = ActorSerializer(read_only=True)
     office = OfficeSerializer(read_only=True, allow_null=True)
     duration_display = serializers.SerializerMethodField()
+    action_label = serializers.CharField(source='get_action_display', read_only=True)
+    # The office the duration is credited to (on a receipt: the office that
+    # sent it), so a timeline can show each office's own time.
+    duration_office = serializers.CharField(source='duration_office.code', read_only=True, default=None)
 
     class Meta:
         model = DocumentLog
         fields = [
-            'id', 'action', 'office', 'sender', 'acted_by', 'qr_verified',
-            'notes', 'timestamp', 'duration_display',
+            'id', 'action', 'action_label', 'office', 'sender', 'acted_by', 'qr_verified',
+            'notes', 'timestamp', 'duration_display', 'duration_office',
         ]
 
     def get_duration_display(self, obj):
