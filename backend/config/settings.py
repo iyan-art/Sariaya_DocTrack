@@ -211,9 +211,17 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+# `collectstatic` fills this folder on Render; on a dev machine it may not
+# exist yet, and WhiteNoise warns on every request when it is missing.
+os.makedirs(STATIC_ROOT, exist_ok=True)
 
-# Mahalaga ito para mabasa ng Whitenoise ang static files sa Render
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# Mahalaga ito para mabasa ng Whitenoise ang static files sa Render.
+# STORAGES replaces the deprecated STATICFILES_STORAGE setting; "default"
+# is Django's own default (uploaded files on disk), unchanged.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 # System-generated files only (QR codes, official PDFs, landing page images).
 # Both must stay set: left unset, Django's default of '' makes urls.py's DEBUG
