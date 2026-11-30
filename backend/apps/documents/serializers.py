@@ -550,6 +550,40 @@ class DocumentDetailSerializer(DocumentSerializer):
         return RequestStatusHistorySerializer(obj.stage_history.all(), many=True).data
 
 
+class _MyFeedbackField:
+    """
+    For the citizen's own request pages: the overall rating and comment
+    given for a released document, or None. Reads the prefetched
+    `survey_responses` (see the citizen views), so a list costs no extra
+    query per document.
+    """
+    def get_my_feedback(self, obj):
+        responses = [r for r in obj.survey_responses.all() if r.source == SurveyResponse.Source.RELEASE]
+        if not responses:
+            return None
+        response = responses[0]
+        answers = list(response.answers.all())
+        rating = next((a.rating_value for a in answers if a.rating_value is not None), None)
+        comment = next((a.text_value.strip() for a in answers if a.text_value and a.text_value.strip()), '')
+        return {'rating': rating, 'comment': comment, 'submitted_at': response.submitted_at}
+
+
+class MyDocumentSerializer(_MyFeedbackField, DocumentSerializer):
+    """DocumentSerializer plus the citizen's own feedback (GET /api/documents/mine/)."""
+    my_feedback = serializers.SerializerMethodField()
+
+    class Meta(DocumentSerializer.Meta):
+        fields = DocumentSerializer.Meta.fields + ['my_feedback']
+
+
+class MyDocumentDetailSerializer(_MyFeedbackField, DocumentDetailSerializer):
+    """DocumentDetailSerializer plus the citizen's own feedback (GET /api/documents/mine/<id>/)."""
+    my_feedback = serializers.SerializerMethodField()
+
+    class Meta(DocumentDetailSerializer.Meta):
+        fields = DocumentDetailSerializer.Meta.fields + ['my_feedback']
+
+
 class RequestStatusHistorySerializer(serializers.ModelSerializer):
     stage_label = serializers.CharField(source='get_stage_display', read_only=True)
 

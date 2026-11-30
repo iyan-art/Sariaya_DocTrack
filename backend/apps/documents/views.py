@@ -20,6 +20,7 @@ from .models import (
     CitizenSuggestion, EmailNotificationLog, Announcement, Event, Notification, StoredFile,
 )
 from .serializers import (
+    MyDocumentDetailSerializer, MyDocumentSerializer,
     DocumentSerializer, DocumentDetailSerializer, CreateDocumentSerializer, DocumentTypeSerializer,
     DocumentTypeWriteSerializer, WorkflowStepsReplaceSerializer, OfficeSerializer,
     DocumentTransferSerializer, MissingDocumentAlertSerializer, PublicDocumentTrackingSerializer,
@@ -411,13 +412,20 @@ class DocumentDetailView(generics.RetrieveDestroyAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+# The citizen's own overall rating of each released document (my_feedback).
+_MY_FEEDBACK_PREFETCH = Prefetch(
+    'survey_responses',
+    queryset=SurveyResponse.objects.filter(source=SurveyResponse.Source.RELEASE).prefetch_related('answers'),
+)
+
+
 class MyDocumentListView(generics.ListAPIView):
     """
     GET /api/documents/mine/
     A registered citizen's own request history — view/print/download only,
     no edit access (that stays staff-only via DocumentListCreateView).
     """
-    serializer_class = DocumentSerializer
+    serializer_class = MyDocumentSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = DocumentPagination
 
@@ -427,7 +435,7 @@ class MyDocumentListView(generics.ListAPIView):
             .filter(requested_by=self.request.user)
             .exclude(document_type__scope=DocumentType.Scope.INTERNAL)
             .select_related('document_type', 'current_handler')
-            .prefetch_related('document_type__steps__office')
+            .prefetch_related('document_type__steps__office', _MY_FEEDBACK_PREFETCH)
             .order_by('-created_at')
         )
 
@@ -446,11 +454,15 @@ class MyDocumentDetailView(generics.RetrieveDestroyAPIView):
     Scoped to requested_by=request.user, so a citizen can't view/print/
     delete someone else's document by guessing an id.
     """
-    serializer_class = DocumentDetailSerializer
+    serializer_class = MyDocumentDetailSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Document.objects.filter(requested_by=self.request.user).exclude(document_type__scope=DocumentType.Scope.INTERNAL)
+        return (
+            Document.objects.filter(requested_by=self.request.user)
+            .exclude(document_type__scope=DocumentType.Scope.INTERNAL)
+            .prefetch_related(_MY_FEEDBACK_PREFETCH)
+        )
 
     def destroy(self, request, *args, **kwargs):
         document = self.get_object()

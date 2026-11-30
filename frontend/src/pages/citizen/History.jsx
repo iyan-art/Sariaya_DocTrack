@@ -11,15 +11,16 @@ import StatusLegend from '../../components/admin/StatusLegend';
 import NearDueWarningBadge from '../../components/admin/NearDueWarningBadge';
 import DocumentFormModal from '../../components/admin/DocumentFormModal';
 import ReturnDocumentModal from '../../components/citizen/ReturnDocumentModal';
+import DocumentEvaluationModal from '../../components/citizen/DocumentEvaluationModal';
+import FeedbackSummary from '../../components/citizen/FeedbackSummary';
 import ConfirmDeleteModal from '../../components/ConfirmDeleteModal';
-import { EyeIcon, FileTextIcon, ArrowRightLeftIcon, TrashIcon, BellIcon } from '../../components/Icons';
+import { EyeIcon, FileTextIcon, ArrowRightLeftIcon, TrashIcon, BellIcon, StarIcon } from '../../components/Icons';
 
 // Citizen-facing request history — view/print/download only. No onManage
 // prop is passed to DocumentFormModal here, so the "Manage / Update Status"
 // action never appears; editing a document's status stays staff-only.
-// Rating a released document now happens from the public tracking page
-// (/track/<number>) instead of here — see ReturnDocumentModal for why this
-// slot became "Return" instead.
+// A released document offers both: Give Feedback (one overall rating per
+// request; once given, its stars show instead) and Return for Correction.
 export default function History() {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -28,6 +29,7 @@ export default function History() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState(null);
   const [returningDoc, setReturningDoc] = useState(null);
+  const [ratingDoc, setRatingDoc] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [expeditingId, setExpeditingId] = useState(null);
 
@@ -123,6 +125,16 @@ export default function History() {
                     <td data-label="Date Requested" className="px-5 py-3 text-slate-500 dark:text-slate-400 text-xs">{new Date(doc.created_at).toLocaleDateString()}</td>
                     <td className="rt-actions px-5 py-3 text-center">
                       <div className="flex items-center justify-center gap-2">
+                        {doc.status === 'released' && (doc.my_feedback ? (
+                          <FeedbackSummary feedback={doc.my_feedback} compact />
+                        ) : (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); setRatingDoc(doc); }}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 px-3 py-1.5 rounded-lg transition-colors"
+                          >
+                            <StarIcon className="w-3.5 h-3.5" filled /> Give Feedback
+                          </button>
+                        ))}
                         {doc.status === 'released' && (
                           <button
                             onClick={(e) => { e.stopPropagation(); setReturningDoc(doc); }}
@@ -172,6 +184,14 @@ export default function History() {
           fetchDetail={fetchMyDocumentDetail}
           onClose={() => setSelectedId(null)}
           onReturnForCorrection={(doc) => { setSelectedId(null); setReturningDoc(doc); }}
+          onGiveFeedback={(doc) => { setSelectedId(null); setRatingDoc(doc); }}
+        />
+      )}
+      {ratingDoc && (
+        <DocumentEvaluationModal
+          subject={ratingDoc.id}
+          onClose={() => setRatingDoc(null)}
+          onSubmitted={loadDocs}
         />
       )}
       {returningDoc && (

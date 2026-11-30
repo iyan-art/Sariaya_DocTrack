@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { fetchDocumentDetail, mediaUrl } from '../../api/axios';
 import DocumentStatusBadge from './DocumentStatusBadge';
 import OfficialLetterhead from '../OfficialLetterhead';
-import { PrinterIcon, CheckCircle2Icon, ArrowRightLeftIcon } from '../Icons';
+import { PrinterIcon, CheckCircle2Icon, ArrowRightLeftIcon, StarIcon } from '../Icons';
+import FeedbackSummary from '../citizen/FeedbackSummary';
 
 // Same "print just this one element" technique as the other printables.
 const PRINT_STYLES = `
@@ -36,7 +37,7 @@ function humanizeKey(key) {
  * onManage, so citizens get the identical print/download record with no
  * edit access — editing stays staff-only via DocumentDetailModal.
  */
-export default function DocumentFormModal({ documentId, onClose, onManage, onReturnForCorrection, fetchDetail = fetchDocumentDetail }) {
+export default function DocumentFormModal({ documentId, onClose, onManage, onReturnForCorrection, onGiveFeedback, fetchDetail = fetchDocumentDetail }) {
   const [doc, setDoc] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -252,6 +253,17 @@ export default function DocumentFormModal({ documentId, onClose, onManage, onRet
                   Manage / Update Status
                 </button>
               )}
+              {/* Citizen view only: rate a released document once; afterwards its feedback shows. */}
+              {onGiveFeedback && doc.status === 'released' && (doc.my_feedback ? (
+                <div className="w-full"><FeedbackSummary feedback={doc.my_feedback} /></div>
+              ) : (
+                <button
+                  onClick={() => onGiveFeedback(doc)}
+                  className="flex-1 min-w-[10rem] flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition-colors"
+                >
+                  <StarIcon className="w-4 h-4" filled /> Give Feedback
+                </button>
+              ))}
               {/* Citizen view only: send a released document back to fix a mistake. */}
               {onReturnForCorrection && doc.status === 'released' && (
                 <button
