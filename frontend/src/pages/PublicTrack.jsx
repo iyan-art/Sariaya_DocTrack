@@ -12,8 +12,7 @@ function formatDateTime(value) {
   });
 }
 
-// Same "print just this one element" technique used by the admin printables
-// (PrintableDocumentForm, DocumentFormModal) — lets the citizen print this
+// Same "print just this one element" technique as PrintableQRSlip — lets the citizen print this
 // page or use their browser's "Save as PDF" option to download it.
 const PRINT_STYLES = `
   @page { size: A4; margin: 15mm; }

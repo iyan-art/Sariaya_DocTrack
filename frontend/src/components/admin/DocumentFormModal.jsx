@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { fetchDocumentDetail, mediaUrl } from '../../api/axios';
 import DocumentStatusBadge from './DocumentStatusBadge';
 import OfficialLetterhead from '../OfficialLetterhead';
-import { PrinterIcon, ArrowRightLeftIcon, StarIcon } from '../Icons';
+import { ArrowRightLeftIcon, StarIcon } from '../Icons';
 import FeedbackSummary from '../citizen/FeedbackSummary';
 import DocumentShopeeTimeline from '../DocumentShopeeTimeline';
 
@@ -26,8 +26,8 @@ function humanizeKey(key) {
 
 /**
  * Read-only "official record" viewer — opened by clicking a row in the main
- * document table. Shows the letterhead/applicant details like
- * PrintableDocumentForm, but the routing section here is the REAL office
+ * document table. View only: the official form is not printed (only the
+ * QR slip is). Shows the letterhead/applicant details and the REAL office
  * routing & handler history (DocumentLog entries: who actually acted, their
  * Unique User ID, time spent per office, notes) rather than a blank
  * checklist to fill out by hand. Staff can jump to the interactive
@@ -228,12 +228,6 @@ export default function DocumentFormModal({ documentId, onClose, onManage, onRet
                   <ArrowRightLeftIcon className="w-4 h-4" /> Return for Correction
                 </button>
               )}
-              <button
-                onClick={() => window.print()}
-                className="flex-1 min-w-[10rem] flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition-colors"
-              >
-                <PrinterIcon className="w-4 h-4" /> Print
-              </button>
               <button
                 onClick={onClose}
                 className="flex-1 min-w-[10rem] py-2.5 rounded-xl text-sm font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"

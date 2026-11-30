@@ -166,7 +166,7 @@ export default function History() {
                           onClick={(e) => { e.stopPropagation(); setSelectedId(doc.id); }}
                           className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 px-3 py-1.5 rounded-lg transition-colors"
                         >
-                          <EyeIcon className="w-3.5 h-3.5" /> View / Print
+                          <EyeIcon className="w-3.5 h-3.5" /> View
                         </button>
                       </div>
                     </td>

@@ -14,6 +14,9 @@ import { CheckCircle2Icon, Clock4Icon, MapPinIcon } from './Icons';
  *
  * Built only from real records (document.logs, its workflow steps and its
  * status): nothing is shown as done unless a log says it happened.
+ *
+ * Always light: it sits on the Official Document Record, a white "paper"
+ * page that stays white in dark mode (and prints that way).
  */
 
 const ACTION_TEXT = {
@@ -99,7 +102,7 @@ function stepStates(doc, steps) {
 function Node({ state, late }) {
   if (state === 'done') {
     return (
-      <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white ring-4 ring-white dark:ring-slate-900">
+      <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white ring-4 ring-white">
         <CheckCircle2Icon className="h-4 w-4" />
       </span>
     );
@@ -107,15 +110,15 @@ function Node({ state, late }) {
   if (state === 'current') {
     const color = late ? 'bg-red-500' : 'bg-blue-600';
     return (
-      <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-slate-900 ring-4 ring-white dark:ring-slate-900">
+      <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white ring-4 ring-white">
         <span className={`absolute inline-flex h-full w-full rounded-full ${color} opacity-40 animate-ping`} />
         <span className={`relative inline-flex h-4 w-4 rounded-full ${color}`} />
       </span>
     );
   }
   return (
-    <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-slate-900 ring-4 ring-white dark:ring-slate-900">
-      <span className="h-4 w-4 rounded-full border-2 border-slate-300 dark:border-slate-600" />
+    <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white ring-4 ring-white">
+      <span className="h-4 w-4 rounded-full border-2 border-slate-300" />
     </span>
   );
 }
@@ -124,7 +127,7 @@ function Line({ solid }) {
   return (
     <span
       aria-hidden="true"
-      className={`absolute left-[13px] top-7 -bottom-2 w-0 border-l-2 ${solid ? 'border-green-500' : 'border-dashed border-slate-300 dark:border-slate-600'}`}
+      className={`absolute left-[13px] top-7 -bottom-2 w-0 border-l-2 ${solid ? 'border-green-500' : 'border-dashed border-slate-300'}`}
     />
   );
 }
@@ -133,29 +136,29 @@ function EventRow({ log, step, steps }) {
   const text = (ACTION_TEXT[log.action] || (() => log.action_label || log.action.replace(/_/g, ' ')))(step, steps);
   const who = log.acted_by;
   return (
-    <li className="rounded-lg bg-white dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 px-3 py-2">
+    <li className="rounded-lg bg-white border border-slate-100 px-3 py-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{text}</p>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatWhen(log.timestamp)}</p>
+        <p className="text-sm font-semibold text-slate-800">{text}</p>
+        <p className="text-[11px] text-slate-500 whitespace-nowrap">{formatWhen(log.timestamp)}</p>
       </div>
-      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 break-words">
+      <p className="text-xs text-slate-600 mt-0.5 break-words">
         {who ? (
           <>
             {who.full_name}
-            {who.position && <span className="text-slate-400 dark:text-slate-500"> · {who.position}</span>}
-            {who.employee_id && <span className="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400"> · {who.employee_id}</span>}
+            {who.position && <span className="text-slate-400"> · {who.position}</span>}
+            {who.employee_id && <span className="font-mono text-[10px] font-bold text-blue-600"> · {who.employee_id}</span>}
           </>
         ) : 'System'}
         {log.qr_verified && (
-          <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] font-black uppercase text-green-700 dark:text-green-400 whitespace-nowrap">
+          <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] font-black uppercase text-green-700 whitespace-nowrap">
             <CheckCircle2Icon className="w-3 h-3" /> QR verified
           </span>
         )}
       </p>
       {log.notes && (
         <details className="mt-1 group">
-          <summary className="cursor-pointer text-[11px] font-semibold text-slate-500 dark:text-slate-400 select-none">Remarks</summary>
-          <blockquote className="mt-1 border-l-2 border-slate-200 dark:border-slate-600 pl-2 text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line break-words">
+          <summary className="cursor-pointer text-[11px] font-semibold text-slate-500 select-none">Remarks</summary>
+          <blockquote className="mt-1 border-l-2 border-slate-200 pl-2 text-xs text-slate-600 whitespace-pre-line break-words">
             {log.notes}
           </blockquote>
         </details>
@@ -167,7 +170,7 @@ function EventRow({ log, step, steps }) {
 export default function DocumentShopeeTimeline({ doc }) {
   const steps = workflowSteps(doc);
   if (steps.length === 0) {
-    return <p className="text-sm text-slate-400 dark:text-slate-500">No workflow configured for this document type.</p>;
+    return <p className="text-sm text-slate-400">No workflow configured for this document type.</p>;
   }
   const { events, spent } = groupLogs(doc, steps);
   const states = stepStates(doc, steps);
@@ -189,13 +192,13 @@ export default function DocumentShopeeTimeline({ doc }) {
             <Node state={state} late={isCurrent && late} />
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <p className={`font-bold break-words ${state === 'upcoming' ? 'text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-slate-100'}`}>
+                <p className={`font-bold break-words ${state === 'upcoming' ? 'text-slate-400' : 'text-slate-900'}`}>
                   {step.name}
                 </p>
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Step {i + 1}</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Step {i + 1}</span>
               </div>
               {(step.where || step.task) && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-start gap-1 break-words">
+                <p className="text-xs text-slate-500 mt-0.5 flex items-start gap-1 break-words">
                   {step.where && <><MapPinIcon className="w-3 h-3 mt-0.5 shrink-0" />{step.where}</>}
                   {step.where && step.task && <span> · </span>}
                   {step.task}
@@ -203,7 +206,7 @@ export default function DocumentShopeeTimeline({ doc }) {
               )}
 
               {isCurrent && (
-                <div className={`mt-2 rounded-lg px-3 py-2 text-xs ${late ? 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-300' : 'bg-blue-50 text-blue-800 dark:bg-blue-500/10 dark:text-blue-300'}`}>
+                <div className={`mt-2 rounded-lg px-3 py-2 text-xs ${late ? 'bg-red-50 text-red-800' : 'bg-blue-50 text-blue-800'}`}>
                   <p className="font-bold text-sm">{doc.status_label}</p>
                   {doc.current_handler?.full_name && doc.status !== 'in_transit' && (
                     <p className="mt-0.5">Handled by {doc.current_handler.full_name}{doc.current_handler.position ? ` · ${doc.current_handler.position}` : ''}</p>
@@ -218,9 +221,9 @@ export default function DocumentShopeeTimeline({ doc }) {
               )}
 
               {state === 'done' && spent[i] && (
-                <p className="mt-1 text-xs font-semibold text-green-700 dark:text-green-400 flex items-center gap-1">
+                <p className="mt-1 text-xs font-semibold text-green-700 flex items-center gap-1">
                   <Clock4Icon className="w-3 h-3" /> Time spent here: {spent[i]}
-                  {step.slaHours ? <span className="font-normal text-slate-500 dark:text-slate-400"> (SLA {step.slaHours} hrs)</span> : null}
+                  {step.slaHours ? <span className="font-normal text-slate-500"> (SLA {step.slaHours} hrs)</span> : null}
                 </p>
               )}
 
@@ -237,9 +240,9 @@ export default function DocumentShopeeTimeline({ doc }) {
       <li className="relative flex gap-3">
         <Node state={finalState} late={false} />
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className={`font-bold ${finalState === 'upcoming' ? 'text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-slate-100'}`}>{finalLabel}</p>
+          <p className={`font-bold ${finalState === 'upcoming' ? 'text-slate-400' : 'text-slate-900'}`}>{finalLabel}</p>
           {finalState === 'current' && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Waiting for pickup at {doc.current_office}.</p>
+            <p className="text-xs text-slate-500 mt-0.5">Waiting for pickup at {doc.current_office}.</p>
           )}
         </div>
       </li>

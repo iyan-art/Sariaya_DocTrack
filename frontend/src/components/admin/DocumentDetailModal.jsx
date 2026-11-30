@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import DocumentStatusBadge from './DocumentStatusBadge';
 import PrintableQRSlip from './PrintableQRSlip';
-import PrintableDocumentForm from './PrintableDocumentForm';
 import { PrinterIcon } from '../Icons';
 
 // Keyed by the document's actual Document.Status values. Mirrors the
@@ -87,7 +86,6 @@ export default function DocumentDetailModal({ documentId, onClose, onUpdated }) 
   const [actionForm, setActionForm] = useState({ action: '', office: '', notes: '', destination: 'previous' });
   const [submitting, setSubmitting] = useState(false);
   const [showSlip, setShowSlip] = useState(false);
-  const [showForm, setShowForm] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -414,12 +412,6 @@ export default function DocumentDetailModal({ documentId, onClose, onUpdated }) 
                     >
                       <PrinterIcon className="w-4 h-4" /> Print QR Slip
                     </button>
-                    <button
-                      onClick={() => setShowForm(true)}
-                      className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
-                    >
-                      <PrinterIcon className="w-4 h-4" /> Print Official Form
-                    </button>
                   </div>
                 )}
             </div>
@@ -460,7 +452,6 @@ export default function DocumentDetailModal({ documentId, onClose, onUpdated }) 
         )}
       </div>
       {showSlip && <PrintableQRSlip document={doc} onClose={() => setShowSlip(false)} />}
-      {showForm && <PrintableDocumentForm document={doc} onClose={() => setShowForm(false)} />}
     </div>
   );
 }

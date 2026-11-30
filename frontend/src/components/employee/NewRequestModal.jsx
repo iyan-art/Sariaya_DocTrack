@@ -8,7 +8,6 @@ import { hasInvalidContactNumber } from '../../utils/contactNumber';
 import { hasInvalidNumber } from '../../utils/positiveNumber';
 import CitizenPicker from '../documents/CitizenPicker';
 import PrintableQRSlip from '../admin/PrintableQRSlip';
-import PrintableDocumentForm from '../admin/PrintableDocumentForm';
 import { PrinterIcon } from '../Icons';
 
 export default function NewRequestModal({ onClose, onCreated }) {
@@ -19,7 +18,6 @@ export default function NewRequestModal({ onClose, onCreated }) {
   const [loading, setLoading] = useState(false);
   const [created, setCreated] = useState(null);
   const [showSlip, setShowSlip] = useState(false);
-  const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({});
   const [citizen, setCitizen] = useState(null);
   const [guestName, setGuestName] = useState('');
@@ -117,14 +115,8 @@ export default function NewRequestModal({ onClose, onCreated }) {
           </p>
 
           <button
-            onClick={() => setShowForm(true)}
-            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-3 font-bold shadow-lg shadow-blue-200 dark:shadow-none mt-6"
-          >
-            <PrinterIcon className="w-4 h-4" /> Print Official Form
-          </button>
-          <button
             onClick={() => setShowSlip(true)}
-            className="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-slate-700 hover:bg-black dark:hover:bg-slate-600 text-white rounded-xl py-3 font-bold mt-2"
+            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl mt-6 transition-colors"
           >
             <PrinterIcon className="w-4 h-4" /> Print QR Slip
           </button>
@@ -133,7 +125,6 @@ export default function NewRequestModal({ onClose, onCreated }) {
           </button>
         </div>
         {showSlip && <PrintableQRSlip document={created} onClose={() => setShowSlip(false)} />}
-        {showForm && <PrintableDocumentForm document={created} onClose={() => setShowForm(false)} />}
       </div>
     );
   }

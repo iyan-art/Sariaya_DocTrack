@@ -8,7 +8,6 @@ import { hasInvalidNumber } from '../../utils/positiveNumber';
 import DocumentRequestFields from '../documents/DocumentRequestFields';
 import CitizenPicker from '../documents/CitizenPicker';
 import PrintableQRSlip from './PrintableQRSlip';
-import PrintableDocumentForm from './PrintableDocumentForm';
 import { PrinterIcon } from '../Icons';
 
 export default function NewDocumentModal({ onClose, onCreated }) {
@@ -28,7 +27,6 @@ export default function NewDocumentModal({ onClose, onCreated }) {
   // immediately instead of closing straight away.
   const [created, setCreated] = useState(null);
   const [showSlip, setShowSlip] = useState(false);
-  const [showForm, setShowForm] = useState(false);
 
   // Populated from GET /api/documents/types/ — any document type an admin
   // creates in the Workflow Builder shows up here automatically.
@@ -125,14 +123,8 @@ export default function NewDocumentModal({ onClose, onCreated }) {
           </p>
 
           <button
-            onClick={() => setShowForm(true)}
-            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl mt-6 transition-colors"
-          >
-            <PrinterIcon className="w-4 h-4" /> Print Official Form
-          </button>
-          <button
             onClick={() => setShowSlip(true)}
-            className="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-slate-700 hover:bg-black dark:hover:bg-slate-600 text-white font-bold py-3 rounded-xl mt-2 transition-colors"
+            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl mt-6 transition-colors"
           >
             <PrinterIcon className="w-4 h-4" /> Print QR Slip
           </button>
@@ -144,7 +136,6 @@ export default function NewDocumentModal({ onClose, onCreated }) {
           </button>
         </div>
         {showSlip && <PrintableQRSlip document={created} onClose={() => setShowSlip(false)} />}
-        {showForm && <PrintableDocumentForm document={created} onClose={() => setShowForm(false)} />}
       </div>
     );
   }
