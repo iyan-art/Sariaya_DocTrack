@@ -148,6 +148,16 @@ export default function PublicTrack() {
                    <MapPinIcon className="w-5 h-5" />
                  </div>
                  <div className="min-w-0">
+                    {doc.current_location?.in_transit && doc.current_location?.heading_to ? (
+                      <>
+                        <p className="text-xs font-bold uppercase tracking-wider text-blue-700/80 dark:text-blue-400/80">On its way to</p>
+                        <p className="font-bold text-blue-900 dark:text-blue-300 text-lg break-words">{doc.current_location.heading_to}</p>
+                        <p className="text-xs text-blue-700/70 dark:text-blue-400/70 mt-1 break-words">
+                          Sent from {doc.current_location.office_name}; waiting to be received.
+                        </p>
+                      </>
+                    ) : (
+                    <>
                     <p className="font-bold text-blue-900 dark:text-blue-300 text-lg break-words">{doc.current_location?.office_name}</p>
                     {doc.current_location?.office_floor && (
                       <p className="text-sm text-blue-800/80 dark:text-blue-400/80">{doc.current_location.office_floor}</p>
@@ -156,6 +166,8 @@ export default function PublicTrack() {
                       <p className="text-xs text-blue-700/70 dark:text-blue-400/70 mt-1 break-words">
                         Currently handled by <span className="font-semibold">{doc.current_location.handled_by}</span>
                       </p>
+                    )}
+                    </>
                     )}
                  </div>
               </div>
@@ -167,7 +179,9 @@ export default function PublicTrack() {
               <h2 className="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Current Status</h2>
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-lg break-words">{doc.processing_stage_label}</p>
+                {/* Where the document really is (Processing at / Sent to / Ready for
+                    Pickup at), not the narrative stage, which staff set by hand. */}
+                <p className="font-bold text-slate-900 dark:text-slate-100 text-lg break-words">{doc.status_label || doc.processing_stage_label}</p>
               </div>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Last updated: {formatDateTime(lastUpdated)}</p>
            </div>

@@ -103,11 +103,12 @@ export default function ScanDocument() {
           {doc.current_location?.office_name && (
             <div className="flex items-center gap-2 mt-4 text-sm text-slate-600 dark:text-slate-400">
               <MapPinIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <span>Currently at <span className="font-semibold text-slate-800 dark:text-slate-200">{doc.current_location.office_name}</span></span>
+              {doc.current_location.in_transit && doc.current_location.heading_to ? (
+                <span>On its way to <span className="font-semibold text-slate-800 dark:text-slate-200">{doc.current_location.heading_to}</span></span>
+              ) : (
+                <span>Currently at <span className="font-semibold text-slate-800 dark:text-slate-200">{doc.current_location.office_name}</span></span>
+              )}
             </div>
-          )}
-          {doc.processing_stage_label && (
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{doc.processing_stage_label}</p>
           )}
 
           {survey && (

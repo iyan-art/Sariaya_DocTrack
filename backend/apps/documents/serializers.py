@@ -386,23 +386,30 @@ class OfficeHistorySerializer(serializers.ModelSerializer):
         )
 
 
-def document_status_label(document):
+def document_status_label(document, full_names=False):
     """
     The status as people read it: Processing at the office holding it, Sent
     to the office that has to receive it ("Sent", not "Released": Released
     is only the final hand-over), then Ready for Pickup at its final office
-    once that office marks it complete.
+    once that office marks it complete. Staff screens use office codes;
+    `full_names` spells the offices out for citizens.
     """
+    def office(code):
+        if not full_names or not code:
+            return code
+        found = resolve_office(code)
+        return found.name if found else code
+
     if document.status == 'in_progress':
-        return f"Processing at {document.current_office}"
+        return f"Processing at {office(document.current_office)}"
     if document.status == 'returned':
-        return f"Returned to {document.current_office}"
+        return f"Returned to {office(document.current_office)}"
     if document.status == 'in_transit':
         if document.is_returning:
-            return f"Being Returned to {document.return_target_office}"
-        return f"Sent to {document.incoming_office or document.current_office}"
+            return f"Being Returned to {office(document.return_target_office)}"
+        return f"Sent to {office(document.incoming_office or document.current_office)}"
     if document.status == 'completed':
-        return f"Ready for Pickup at {document.current_office}"
+        return f"Ready for Pickup at {office(document.current_office)}"
     if document.status == 'released':
         return document.status_display
     return document.get_status_display()
@@ -663,15 +670,19 @@ class PublicDocumentTrackingSerializer(serializers.ModelSerializer):
 
     def get_current_location(self, obj):
         office = resolve_office(obj.current_office)
+        # While it travels between offices it is with neither: say where it is headed.
+        heading = resolve_office(obj.incoming_office) if obj.status == Document.Status.IN_TRANSIT else None
         return {
             'office_name': office.name if office else obj.current_office,
             'office_code': office.code if office else None,
             'office_floor': office.floor if office else None,
             'handled_by': obj.current_handler.full_name if obj.current_handler else None,
+            'in_transit': obj.status == Document.Status.IN_TRANSIT,
+            'heading_to': (heading.name if heading else obj.incoming_office) if obj.status == Document.Status.IN_TRANSIT else None,
         }
 
     def get_status_label(self, obj):
-        return document_status_label(obj)
+        return document_status_label(obj, full_names=True)
 
     def get_total_steps(self, obj):
         return len(obj.document_type.route)
